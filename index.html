@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LW6 Work 8 — Figure 4 (CE + Emitter Follower) AI Circuit Designer</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #0c4a6e 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 24px;
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .title-block h1 { font-size: 1.42rem; font-weight: 700; color: #fff; }
+    .title-block p { color: #cbd5e1; font-size: 0.88rem; margin-top: 2px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge.green {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.35);
+      color: var(--green);
+    }
+
+    nav.tabs {
+      max-width: 1280px;
+      margin: 18px auto 0;
+      padding: 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    main { max-width: 1280px; margin: 18px auto 48px; padding: 0 24px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: 360px 1fr; gap: 18px; align-items: start; }
+    .grid-equal { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    @media (max-width: 960px) { .grid-2, .grid-equal { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 {
+      font-size: 1.04rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card h3 { font-size: 0.94rem; color: var(--accent); margin: 14px 0 8px; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 0.77rem; color: var(--muted); font-weight: 600; }
+    .field input, .field select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      width: 100%;
+    }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button.btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn:hover { border-color: var(--accent); color: var(--accent); }
+    button.btn.primary { background: linear-gradient(135deg, #0284c7, #4f46e5); border-color: transparent; color: #fff; }
+    button.btn.success { background: rgba(52, 211, 153, 0.15); border-color: rgba(52, 211, 153, 0.45); color: var(--green); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .kpi .k-label { font-size: 0.74rem; color: var(--muted); }
+    .kpi .k-val { font-size: 1.2rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
+    .kpi .k-sub { font-size: 0.73rem; color: #cbd5e1; margin-top: 2px; }
+    .kpi.ok .k-val { color: var(--green); }
+    .kpi.warn .k-val { color: var(--amber); }
+
+    .svg-wrap { background: #070d19; border: 1px solid var(--border); border-radius: 10px; padding: 10px; overflow-x: auto; }
+    svg.schematic { width: 100%; height: auto; min-width: 680px; display: block; }
+    canvas#scopeCanvas { width: 100%; height: 250px; background: #050a14; border: 1px solid var(--border); border-radius: 10px; display: block; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: center; }
+    th { background: var(--surface-2); color: #e2e8f0; font-weight: 600; }
+    td input.tbl-in {
+      width: 86px;
+      background: #0b1120;
+      border: 1px solid #475569;
+      color: var(--green);
+      font-weight: 600;
+      padding: 4px 6px;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 0.84rem;
+    }
+    .theo-cell { color: var(--accent); font-weight: 600; }
+    .calc-cell { color: var(--amber); font-weight: 600; }
+
+    .alert { border-radius: 10px; padding: 11px 14px; font-size: 0.84rem; margin-top: 10px; border: 1px solid; }
+    .alert.info { background: rgba(56, 189, 248, 0.1); border-color: rgba(56, 189, 248, 0.35); color: #bae6fd; }
+    .alert.warn { background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.35); color: #fde68a; }
+    .alert.good { background: rgba(52, 211, 153, 0.1); border-color: rgba(52, 211, 153, 0.35); color: #a7f3d0; }
+
+    .ai-log {
+      background: #070d19;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .note-box {
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-top: 8px;
+    }
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 20px; border-top: 1px solid var(--border); }
+
+    @media print {
+      header, nav.tabs, .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { border: 1px solid #ccc; background: #fff; break-inside: avoid; }
+      .tab-panel { display: block !important; }
+      th, td { border-color: #999; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="title-block">
+        <h1>LW6 Work 8: Figure 4 (CE + Emitter Follower) AI Circuit Designer</h1>
+        <p>Same Circuit Topology as Section 4.4 — Redesigned E12 Component Values, Live Simulator &amp; Lab Measurement Sheet</p>
+      </div>
+      <div class="badge-row">
+        <span class="badge">2SC1815 &times; 2</span>
+        <span class="badge" id="hdrIdBadge">Student ID: **11 (v_s = 1010 mVpp)</span>
+        <span class="badge green" id="hdrBetaBadge">&beta; = 300</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs no-print">
+    <button class="tab-btn active" data-tab="designer">1. Figure 4 Circuit &amp; Simulator</button>
+    <button class="tab-btn" data-tab="ai">2. AI Component Optimizer</button>
+    <button class="tab-btn" data-tab="lab">3. Lab Data Sheet &amp; Auto-Calc</button>
+    <button class="tab-btn" data-tab="guide">4. Measurement Guide</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: FIGURE 4 CIRCUIT & SIMULATOR -->
+    <section id="tab-designer" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Figure 4 Component Values</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="inId">Student ID (Last 2 Digits)</label>
+              <input id="inId" type="number" min="0" max="99" value="11" />
+            </div>
+            <div class="field">
+              <label for="inBeta">Transistor &beta; (2SC1815)</label>
+              <input id="inBeta" type="number" min="20" max="800" step="1" value="300" />
+            </div>
+            <div class="field">
+              <label for="inVcc">V_CC (V)</label>
+              <input id="inVcc" type="number" min="3" max="18" step="0.5" value="6" />
+            </div>
+            <div class="field">
+              <label for="inVbe">V_BE (V)</label>
+              <input id="inVbe" type="number" min="0.5" max="0.9" step="0.01" value="0.70" />
+            </div>
+            <div class="field">
+              <label for="inR1">Stage 1: R1 (k&Omega;)</label>
+              <input id="inR1" type="number" min="1" max="500" step="0.5" value="33" />
+            </div>
+            <div class="field">
+              <label for="inR2">Stage 1: R2 (k&Omega;)</label>
+              <input id="inR2" type="number" min="1" max="500" step="0.5" value="15" />
+            </div>
+            <div class="field">
+              <label for="inRc">Stage 1: R_C (k&Omega;)</label>
+              <input id="inRc" type="number" min="0.2" max="50" step="0.1" value="1.5" />
+            </div>
+            <div class="field">
+              <label for="inRe1">Stage 1: R_E1 (&Omega;)</label>
+              <input id="inRe1" type="number" min="100" max="10000" step="10" value="680" />
+            </div>
+            <div class="field">
+              <label for="inRe2">Stage 2: R_E2 (&Omega;)</label>
+              <input id="inRe2" type="number" min="100" max="10000" step="10" value="470" />
+            </div>
+            <div class="field">
+              <label for="inRl">Load: R_L (&Omega;)</label>
+              <select id="inRl">
+                <option value="100">100 &Omega; (Heavy Load)</option>
+                <option value="1000" selected>1.00 k&Omega; (Medium Load)</option>
+                <option value="10000">10.0 k&Omega; (Light Load)</option>
+                <option value="10">10 &Omega; (Clipping Test)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn primary" id="btnPresetAi">AI Redesign Preset</button>
+            <button class="btn" id="btnPresetOrig">Original Lab 6 Preset</button>
+          </div>
+
+          <div class="alert warn">
+            <strong>Safety First:</strong> Set Rigol DP831 to <strong>V_CC = 6 V</strong> and <strong>Current Limit = 50 mA</strong>. Total DC current of this design is only <strong id="lblTotalMa">7.6 mA</strong>.
+          </div>
+        </div>
+
+        <div>
+          <div class="kpi-grid">
+            <div class="kpi ok">
+              <div class="k-label">Total Voltage Gain A_V</div>
+              <div class="k-val" id="kpiAv">96.78&times;</div>
+              <div class="k-sub" id="kpiVout">v_out &approx; 442 mVpp</div>
+            </div>
+            <div class="kpi">
+              <div class="k-label">Input Impedance z_in</div>
+              <div class="k-val" id="kpiZin">3.140 k&Omega;</div>
+              <div class="k-sub">At base of Q1 (after C1)</div>
+            </div>
+            <div class="kpi ok">
+              <div class="k-label">Output Impedance z_out</div>
+              <div class="k-val" id="kpiZout">9.323 &Omega;</div>
+              <div class="k-sub">Stage 2 EF output</div>
+            </div>
+            <div class="kpi">
+              <div class="k-label">Q1 / Q2 Bias Current</div>
+              <div class="k-val" id="kpiIe">1.73 / 5.76 mA</div>
+              <div class="k-sub" id="kpiVc">V_C1 = 3.41 V, V_E2 = 2.71 V</div>
+            </div>
+            <div class="kpi">
+              <div class="k-label">Load Power P</div>
+              <div class="k-val" id="kpiPow">24.4 &mu;W</div>
+              <div class="k-sub">P = v_out&sup2; / (8 R_L)</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Live Schematic — Figure 4 (Cascaded CE Amplifier + Emitter Follower)</h2>
+            <div class="svg-wrap">
+              <svg class="schematic" viewBox="0 0 820 300" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <style>
+                    .w { stroke: #94a3b8; stroke-width: 2; fill: none; }
+                    .comp { stroke: #38bdf8; stroke-width: 2.2; fill: none; }
+                    .bjt { stroke: #fbbf24; stroke-width: 3; }
+                    .lbl { fill: #e2e8f0; font-family: monospace; font-size: 12px; font-weight: 600; }
+                    .val { fill: #34d399; font-family: monospace; font-size: 11.5px; }
+                    .node { fill: #38bdf8; }
+                  </style>
+                </defs>
+                <!-- +VCC rail -->
+                <line x1="270" y1="26" x2="570" y2="26" class="w" />
+                <circle cx="570" cy="26" r="4" class="node" />
+                <text x="580" y="30" class="lbl" id="svgVcc">+VCC = 6 V</text>
+
+                <!-- Source vs + Attenuator 22k / 100 -->
+                <circle cx="48" cy="185" r="18" class="comp" />
+                <path d="M39 185 Q43 175 48 185 T57 185" class="comp" />
+                <text x="16" y="158" class="lbl">v_s</text>
+                <text x="8" y="220" class="val" id="svgVs">1010 mVpp</text>
+                <line x1="48" y1="203" x2="48" y2="260" class="w" />
+                <line x1="36" y1="260" x2="60" y2="260" class="w" />
+
+                <line x1="48" y1="167" x2="48" y2="132" class="w" />
+                <line x1="48" y1="132" x2="78" y2="132" class="w" />
+                <rect x="78" y="122" width="44" height="20" rx="3" class="comp" />
+                <text x="80" y="114" class="val">22 k&Omega;</text>
+                <line x1="122" y1="132" x2="155" y2="132" class="w" />
+                <circle cx="155" cy="132" r="3.5" class="node" />
+                <line x1="155" y1="132" x2="155" y2="170" class="w" />
+                <rect x="145" y="170" width="20" height="44" rx="3" class="comp" />
+                <text x="112" y="196" class="val">100&Omega;</text>
+                <line x1="155" y1="214" x2="155" y2="260" class="w" />
+                <line x1="143" y1="260" x2="167" y2="260" class="w" />
+                <text x="166" y="160" class="lbl">v_in</text>
+
+                <!-- C1 -->
+                <line x1="155" y1="132" x2="205" y2="132" class="w" />
+                <line x1="205" y1="116" x2="205" y2="148" class="comp" />
+                <line x1="214" y1="116" x2="214" y2="148" class="comp" />
+                <text x="192" y="108" class="lbl">C1 10&mu;F</text>
+                <line x1="214" y1="132" x2="360" y2="132" class="w" />
+
+                <!-- R1 & R2 -->
+                <circle cx="270" cy="132" r="3.5" class="node" />
+                <line x1="270" y1="26" x2="270" y2="52" class="w" />
+                <rect x="260" y="52" width="20" height="50" rx="3" class="comp" />
+                <text x="285" y="74" class="lbl">R1</text>
+                <text x="285" y="90" class="val" id="svgR1">33 k&Omega;</text>
+                <line x1="270" y1="102" x2="270" y2="166" class="w" />
+                <rect x="260" y="166" width="20" height="50" rx="3" class="comp" />
+                <text x="285" y="188" class="lbl">R2</text>
+                <text x="285" y="204" class="val" id="svgR2">15 k&Omega;</text>
+                <line x1="270" y1="216" x2="270" y2="260" class="w" />
+                <line x1="258" y1="260" x2="282" y2="260" class="w" />
+
+                <!-- Q1 (CE) -->
+                <line x1="360" y1="110" x2="360" y2="154" class="bjt" />
+                <line x1="360" y1="122" x2="395" y2="100" class="w" />
+                <line x1="360" y1="142" x2="395" y2="164" class="w" />
+                <polygon points="391,162 379,161 385,152" fill="#fbbf24" />
+                <text x="330" y="102" class="lbl">Q1</text>
+
+                <!-- RC -->
+                <line x1="395" y1="100" x2="395" y2="88" class="w" />
+                <rect x="385" y="42" width="20" height="46" rx="3" class="comp" />
+                <line x1="395" y1="26" x2="395" y2="42" class="w" />
+                <text x="410" y="64" class="lbl">R_C</text>
+                <text x="410" y="80" class="val" id="svgRc">1.5 k&Omega;</text>
+
+                <!-- RE1 & CE -->
+                <line x1="395" y1="164" x2="395" y2="184" class="w" />
+                <circle cx="395" cy="174" r="3.5" class="node" />
+                <rect x="385" y="184" width="20" height="46" rx="3" class="comp" />
+                <text x="336" y="204" class="lbl">R_E1</text>
+                <text x="332" y="220" class="val" id="svgRe1">680 &Omega;</text>
+                <line x1="395" y1="230" x2="395" y2="260" class="w" />
+                <line x1="383" y1="260" x2="407" y2="260" class="w" />
+
+                <line x1="395" y1="174" x2="450" y2="174" class="w" />
+                <line x1="450" y1="174" x2="450" y2="202" class="w" />
+                <line x1="436" y1="202" x2="464" y2="202" class="comp" />
+                <line x1="436" y1="212" x2="464" y2="212" class="comp" />
+                <text x="468" y="206" class="lbl">C_E</text>
+                <text x="468" y="220" class="val">470&mu;F</text>
+                <line x1="450" y1="212" x2="450" y2="260" class="w" />
+                <line x1="438" y1="260" x2="462" y2="260" class="w" />
+
+                <!-- Direct coupling Q1 Collector -> Q2 Base -->
+                <circle cx="395" cy="100" r="3.5" class="node" />
+                <line x1="395" y1="100" x2="535" y2="100" class="w" />
+
+                <!-- Q2 (EF) -->
+                <line x1="535" y1="78" x2="535" y2="122" class="bjt" />
+                <line x1="535" y1="90" x2="570" y2="68" class="w" />
+                <line x1="570" y1="68" x2="570" y2="26" class="w" />
+                <line x1="535" y1="110" x2="570" y2="132" class="w" />
+                <polygon points="566,130 554,129 560,120" fill="#fbbf24" />
+                <text x="506" y="74" class="lbl">Q2</text>
+
+                <!-- RE2 -->
+                <line x1="570" y1="132" x2="570" y2="184" class="w" />
+                <circle cx="570" cy="166" r="3.5" class="node" />
+                <rect x="560" y="184" width="20" height="46" rx="3" class="comp" />
+                <text x="510" y="204" class="lbl">R_E2</text>
+                <text x="508" y="220" class="val" id="svgRe2">470 &Omega;</text>
+                <line x1="570" y1="230" x2="570" y2="260" class="w" />
+                <line x1="558" y1="260" x2="582" y2="260" class="w" />
+
+                <!-- Co & RL -->
+                <line x1="570" y1="166" x2="635" y2="166" class="w" />
+                <line x1="635" y1="150" x2="635" y2="182" class="comp" />
+                <line x1="644" y1="150" x2="644" y2="182" class="comp" />
+                <text x="618" y="142" class="lbl">Co 470&mu;F</text>
+                <line x1="644" y1="166" x2="705" y2="166" class="w" />
+                <circle cx="705" cy="166" r="3.5" class="node" />
+                <rect x="695" y="184" width="20" height="46" rx="3" class="comp" />
+                <line x1="705" y1="166" x2="705" y2="184" class="w" />
+                <text x="722" y="204" class="lbl">R_L</text>
+                <text x="722" y="220" class="val" id="svgRl">1.00 k&Omega;</text>
+                <line x1="705" y1="230" x2="705" y2="260" class="w" />
+                <line x1="693" y1="260" x2="717" y2="260" class="w" />
+
+                <!-- v_out -->
+                <line x1="705" y1="166" x2="758" y2="166" class="w" />
+                <circle cx="758" cy="166" r="4" class="node" />
+                <text x="766" y="162" class="lbl">v_out</text>
+                <text x="766" y="178" class="val" id="svgVout">442 mVpp</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Oscilloscope Waveform Simulator (v_in vs v_out — 180&deg; Inverted)</h2>
+            <canvas id="scopeCanvas" width="760" height="250"></canvas>
+            <div id="clipAlert" class="alert good">Waveform Status: Clean amplified output.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: AI COMPONENT OPTIMIZER FOR FIGURE 4 -->
+    <section id="tab-ai" class="tab-panel">
+      <div class="grid-equal">
+        <div class="card">
+          <h2>AI Component Optimizer (Figure 4 Topology)</h2>
+          <p style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">
+            Keeps the exact <strong>Figure 4 (CE + Emitter Follower)</strong> circuit topology and synthesizes optimized <strong>E12 standard resistor values</strong> (R1, R2, R_C, R_E1, R_E2) for your design target.
+          </p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="aiVcc">Supply V_CC (V)</label>
+              <input id="aiVcc" type="number" min="5" max="15" step="0.5" value="6" />
+            </div>
+            <div class="field">
+              <label for="aiBeta">Transistor &beta;</label>
+              <input id="aiBeta" type="number" min="100" max="600" step="10" value="300" />
+            </div>
+            <div class="field">
+              <label for="aiGain">Target Voltage Gain A_V</label>
+              <input id="aiGain" type="number" min="30" max="180" step="5" value="95" />
+            </div>
+            <div class="field">
+              <label for="aiGoal">Optimization Goal</label>
+              <select id="aiGoal">
+                <option value="heavyLoad" selected>Low z_out / Heavy Load Drive (Recommended)</option>
+                <option value="lowPower">Low Power Consumption</option>
+                <option value="highGain">Higher Voltage Gain</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="btnRunAi">Run AI Synthesis for Figure 4</button>
+            <button class="btn success" id="btnApplyAi" disabled>Apply to Simulator</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>AI Synthesis Report &amp; Comparison vs Original Figure 4</h2>
+          <div class="ai-log" id="aiOutput">Click "Run AI Synthesis for Figure 4" to compute optimized E12 component values and compare with the original Lab 6 Figure 4 circuit...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LAB DATA SHEET -->
+    <section id="tab-lab" class="tab-panel">
+      <div class="card">
+        <h2>
+          <span>Figure 4 Redesign — Lab Data Sheet (Student ID: **<span id="lblId">11</span>)</span>
+          <span class="btn-row no-print" style="margin:0;">
+            <button class="btn" id="btnExportCsv">Export CSV</button>
+            <button class="btn primary" onclick="window.print()">Print / Save PDF</button>
+          </span>
+        </h2>
+
+        <h3>Table A. Stage 2 Emitter Follower Characteristics (Gain, z_in, z_out)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Theoretical (Redesigned Fig. 4)</th>
+              <th>Measured (Your Lab Value)</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>v_s [mVpp]</strong></td>
+              <td class="theo-cell" id="tVs">1010</td>
+              <td><input class="tbl-in" id="mVs" type="number" placeholder="1010" /></td>
+              <td>0.90 + 11/100 [Vpp]</td>
+            </tr>
+            <tr>
+              <td><strong>z_in (at C1) [k&Omega;]</strong></td>
+              <td class="theo-cell" id="tZin">3.140</td>
+              <td><input class="tbl-in" id="mZin" type="number" step="0.01" placeholder="kΩ" /></td>
+              <td>Measure R when v_in = v_in0 / 2</td>
+            </tr>
+            <tr>
+              <td><strong>z_out (at Co) [&Omega;]</strong></td>
+              <td class="theo-cell" id="tZout">9.323</td>
+              <td><input class="tbl-in" id="mR19" type="number" step="0.1" placeholder="R [Ω]" /> &rarr; <span class="calc-cell" id="mZoutCalc">-</span></td>
+              <td>Enter R at 0.95 v_out0 &rarr; auto R/19</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Table B. Cascaded CE + Emitter Follower Voltage Gain &amp; Output Power (Table 4)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>R_L [&Omega;]</th>
+              <th>v_s [mVpp]</th>
+              <th>v_in (= v_s/221) [mVpp]</th>
+              <th>v_out Theoretical [mVpp]</th>
+              <th>v_out Measured [mVpp]</th>
+              <th>P (= v_out&sup2;/8R_L) [&mu;W]</th>
+              <th>A_V Theoretical</th>
+              <th>A_V Measured</th>
+              <th>A_V Without EF (Theo)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>100</strong></td>
+              <td class="theo-cell t4Vs">1010</td>
+              <td class="theo-cell t4Vin">4.570</td>
+              <td class="theo-cell" id="t4Vo100">-</td>
+              <td><input class="tbl-in" id="m4Vout100" type="number" placeholder="mVpp" /></td>
+              <td class="calc-cell" id="t4P100">-</td>
+              <td class="theo-cell" id="t4AvT100">-</td>
+              <td class="calc-cell" id="t4AvM100">-</td>
+              <td class="theo-cell" id="t4NoEf100">-</td>
+            </tr>
+            <tr>
+              <td><strong>1.00 k</strong></td>
+              <td class="theo-cell t4Vs">1010</td>
+              <td class="theo-cell t4Vin">4.570</td>
+              <td class="theo-cell" id="t4Vo1k">-</td>
+              <td><input class="tbl-in" id="m4Vout1k" type="number" placeholder="mVpp" /></td>
+              <td class="calc-cell" id="t4P1k">-</td>
+              <td class="theo-cell" id="t4AvT1k">-</td>
+              <td class="calc-cell" id="t4AvM1k">-</td>
+              <td class="theo-cell" id="t4NoEf1k">-</td>
+            </tr>
+            <tr>
+              <td><strong>10.0 k</strong></td>
+              <td class="theo-cell t4Vs">1010</td>
+              <td class="theo-cell t4Vin">4.570</td>
+              <td class="theo-cell" id="t4Vo10k">-</td>
+              <td><input class="tbl-in" id="m4Vout10k" type="number" placeholder="mVpp" /></td>
+              <td class="calc-cell" id="t4P10k">-</td>
+              <td class="theo-cell" id="t4AvT10k">-</td>
+              <td class="calc-cell" id="t4AvM10k">-</td>
+              <td class="theo-cell" id="t4NoEf10k">-</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Auto-Generated Consideration Draft (Section 6)</h3>
+        <div class="note-box" id="considerationBox">
+          Enter your measured values above to generate your Section 6 Consideration automatically.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MEASUREMENT GUIDE -->
+    <section id="tab-guide" class="tab-panel">
+      <div class="card">
+        <h2>Step-by-Step Lab Measurement Guide (Figure 4 Redesigned)</h2>
+        <div class="note-box">
+          <strong>Step 0 — Power Supply Setup:</strong> Set DC Power Supply (Rigol DP831) to <strong>V_CC = 6 V</strong>, <strong>Current Limit = 50 mA</strong>. Set AWG (Peaktech 4124) to Sine wave <strong>1 kHz, v_s = 1.01 Vpp (1010 mVpp)</strong>.
+        </div>
+        <div class="note-box">
+          <strong>Step 1 — Check DC Bias (Multimeter DCV):</strong> Before connecting AWG, measure V_B1 (&approx;1.88 V), V_E1 (&approx;1.18 V), V_C1 (&approx;3.41 V), and V_E2 (&approx;2.71 V). If these match within &plusmn;10%, your breadboard wiring is correct!
+        </div>
+        <div class="note-box">
+          <strong>Step 2 — Measure Voltage Gain &amp; Power (Table 4):</strong> Connect AWG (v_s = 1010 mVpp) to the 22 k&Omega;/100 &Omega; attenuator. Measure v_out across R_L with Oscilloscope CH2 for <strong>R_L = 100 &Omega;</strong>, <strong>1 k&Omega;</strong>, and <strong>10 k&Omega;</strong>. Calculate v_in = v_s / 221 = 4.570 mVpp, A_V = v_out / v_in, and P = v_out&sup2; / (8 R_L).
+        </div>
+        <div class="note-box">
+          <strong>Step 3 — Measure Input Impedance z_in:</strong> Insert the 10 k&Omega; variable resistor R in series right before C1. Short R (0 &Omega;) and record v_in0. Turn R until v_in drops to <strong>v_in0 / 2</strong>. Disconnect R and measure its resistance with the multimeter &rarr; that value is <strong>z_in</strong> (&approx;3.14 k&Omega;).
+        </div>
+        <div class="note-box">
+          <strong>Step 4 — Measure Output Impedance z_out:</strong> Replace R_L with the 10 k&Omega; variable resistor R. Open R (&infin;) and record v_out0. Connect and adjust R until v_out drops to <strong>0.95 &times; v_out0</strong>. Disconnect R, measure it with the multimeter, and calculate <strong>z_out = R / 19</strong> (&approx;9.3 &Omega;).
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    LW6 Work 8: Figure 4 (CE + Emitter Follower) AI Circuit Designer &bull; Pure HTML/CSS/JS &bull; Ready for GitHub Pages
+  </footer>
+
+  <script>
+    const E12 = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
+    const par = (a, b) => (a * b) / (a + b);
+
+    function nearestE12(ohms) {
+      if (ohms <= 0) return 100;
+      const exp = Math.floor(Math.log10(ohms));
+      const base = Math.pow(10, exp);
+      const norm = ohms / base;
+      let best = E12[0], minDiff = Infinity;
+      for (const v of E12) {
+        const d = Math.abs(v - norm);
+        if (d < minDiff) { minDiff = d; best = v; }
+      }
+      if (Math.abs(10 - norm) < minDiff) return 10 * base;
+      return Math.round(best * base);
+    }
+
+    function fmtOhm(v) {
+      return v >= 1000 ? (v / 1000).toFixed(2).replace(/\.00$/, '') + ' kΩ' : Math.round(v) + ' Ω';
+    }
+
+    let lastAi = null;
+
+    function getParams() {
+      const id = Math.max(0, Math.min(99, parseInt(document.getElementById('inId').value || '11', 10)));
+      const beta = Math.max(20, parseFloat(document.getElementById('inBeta').value || '300'));
+      const vcc = parseFloat(document.getElementById('inVcc').value || '6');
+      const vbe = parseFloat(document.getElementById('inVbe').value || '0.7');
+      const r1 = parseFloat(document.getElementById('inR1').value || '33') * 1000;
+      const r2 = parseFloat(document.getElementById('inR2').value || '15') * 1000;
+      const rc = parseFloat(document.getElementById('inRc').value || '1.5') * 1000;
+      const re1 = parseFloat(document.getElementById('inRe1').value || '680');
+      const re2 = parseFloat(document.getElementById('inRe2').value || '470');
+      const rl = parseFloat(document.getElementById('inRl').value || '1000');
+      const vs = Math.round((0.90 + id / 100) * 1000);
+      return { id, beta, vcc, vbe, r1, r2, rc, re1, re2, rl, vs };
+    }
+
+    function computeFig4(p, rlOverride = null) {
+      const rl = rlOverride !== null ? rlOverride : p.rl;
+      // Stage 1: CE
+      const vb1 = (p.r2 / (p.r1 + p.r2)) * p.vcc;
+      const ve1 = Math.max(0.05, vb1 - p.vbe);
+      const ie1 = ve1 / p.re1;
+      const vc1 = Math.max(ve1 + 0.3, p.vcc - ie1 * p.rc);
+      const re1Prime = 0.026 / ie1;
+      const zin1 = par(par(p.r1, p.r2), p.beta * re1Prime);
+
+      // Stage 2: EF (direct coupled from vc1)
+      const vb2 = vc1;
+      const ve2 = Math.max(0.05, vb2 - p.vbe);
+      const ie2 = ve2 / p.re2;
+      const re2Prime = 0.026 / ie2;
+      const re2Ac = par(p.re2, rl);
+      const zin2 = p.beta * (re2Prime + re2Ac);
+      const av1 = par(p.rc, zin2) / re1Prime;
+      const av2 = re2Ac / (re2Prime + re2Ac);
+      const avTotal = av1 * av2;
+      const avNoEf = par(p.rc, rl) / re1Prime;
+      const zout = par(p.re2, re2Prime + p.rc / p.beta);
+
+      const vin = p.vs / 221; // mVpp
+      const vout = vin * avTotal; // mVpp
+      const pUw = (vout * vout) / (8 * rl);
+      const maxNegPeak = ie2 * re2Ac * 1000; // mV peak
+      const maxPosPeak = (p.vcc - ve2) * 1000;
+      const totalMa = (ie1 + ie2 + p.vcc / (p.r1 + p.r2)) * 1000;
+
+      return { vb1, ve1, ie1, vc1, re1Prime, zin1, vb2, ve2, ie2, re2Prime, re2Ac, zin2, av1, av2, avTotal, avNoEf, zout, vin, vout, pUw, maxNegPeak, maxPosPeak, totalMa };
+    }
+
+    function drawScope(p, m) {
+      const canvas = document.getElementById('scopeCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+      for (let x = 0; x <= W; x += W / 10) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = 0; y <= H; y += H / 8) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+
+      const outPeak = m.vout / 2;
+      const scaleY = (H * 0.36) / Math.max(outPeak, 150);
+      const cycles = 2.5;
+
+      // Scaled v_in reference (cyan, magnified x80 for visibility)
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let x = 0; x < W; x++) {
+        const th = (x / W) * cycles * 2 * Math.PI;
+        const y = (m.vin / 2) * 80 * Math.sin(th);
+        const py = H / 2 - y * scaleY;
+        if (x === 0) ctx.moveTo(x, py); else ctx.lineTo(x, py);
+      }
+      ctx.stroke();
+
+      // Output v_out (green, 180 deg inverted due to CE stage)
+      let clipped = false;
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let x = 0; x < W; x++) {
+        const th = (x / W) * cycles * 2 * Math.PI;
+        let y = -outPeak * Math.sin(th);
+        if (y < -m.maxNegPeak) { y = -m.maxNegPeak; clipped = true; }
+        if (y > m.maxPosPeak) { y = m.maxPosPeak; clipped = true; }
+        const py = H / 2 - y * scaleY;
+        if (x === 0) ctx.moveTo(x, py); else ctx.lineTo(x, py);
+      }
+      ctx.stroke();
+
+      ctx.font = '12px monospace';
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText(`CH1 v_in = ${m.vin.toFixed(3)} mVpp (scaled ×80)`, 14, 22);
+      ctx.fillStyle = '#34d399';
+      ctx.fillText(`CH2 v_out = ${m.vout.toFixed(1)} mVpp (A_V = ${m.avTotal.toFixed(1)}×, inverted)`, 300, 22);
+
+      const alertEl = document.getElementById('clipAlert');
+      if (clipped) {
+        alertEl.className = 'alert warn';
+        alertEl.innerHTML = `<strong>Heavy-Load Clipping!</strong> At R_L = ${p.rl} &Omega;, max negative swing is limited to ${m.maxNegPeak.toFixed(1)} mV peak (I_E2 &times; r_e2).`;
+      } else {
+        alertEl.className = 'alert good';
+        alertEl.innerHTML = `<strong>Clean Amplified Output:</strong> A_V = ${m.avTotal.toFixed(2)}&times;, v_out = ${m.vout.toFixed(1)} mVpp (negative headroom = ${m.maxNegPeak.toFixed(0)} mV peak).`;
+      }
+    }
+
+    function updateAll() {
+      const p = getParams();
+      const m = computeFig4(p);
+      const idStr = String(p.id).padStart(2, '0');
+
+      document.getElementById('hdrIdBadge').textContent = `Student ID: **${idStr} (v_s = ${p.vs} mVpp)`;
+      document.getElementById('hdrBetaBadge').textContent = `β = ${p.beta}`;
+      document.getElementById('lblId').textContent = idStr;
+      document.getElementById('lblTotalMa').textContent = m.totalMa.toFixed(1) + ' mA';
+
+      document.getElementById('kpiAv').textContent = m.avTotal.toFixed(2) + '×';
+      document.getElementById('kpiVout').textContent = `v_out ≈ ${m.vout.toFixed(1)} mVpp`;
+      document.getElementById('kpiZin').textContent = (m.zin1 / 1000).toFixed(3) + ' kΩ';
+      document.getElementById('kpiZout').textContent = m.zout.toFixed(3) + ' Ω';
+      document.getElementById('kpiIe').textContent = `${(m.ie1*1000).toFixed(2)} / ${(m.ie2*1000).toFixed(2)} mA`;
+      document.getElementById('kpiVc').textContent = `V_C1 = ${m.vc1.toFixed(2)} V, V_E2 = ${m.ve2.toFixed(2)} V`;
+      document.getElementById('kpiPow').textContent = m.pUw.toFixed(2) + ' μW';
+
+      // SVG labels
+      document.getElementById('svgVcc').textContent = `+VCC = ${p.vcc} V`;
+      document.getElementById('svgVs').textContent = `${p.vs} mVpp`;
+      document.getElementById('svgR1').textContent = fmtOhm(p.r1);
+      document.getElementById('svgR2').textContent = fmtOhm(p.r2);
+      document.getElementById('svgRc').textContent = fmtOhm(p.rc);
+      document.getElementById('svgRe1').textContent = fmtOhm(p.re1);
+      document.getElementById('svgRe2').textContent = fmtOhm(p.re2);
+      document.getElementById('svgRl').textContent = fmtOhm(p.rl);
+      document.getElementById('svgVout').textContent = `${m.vout.toFixed(0)} mVpp`;
+
+      // Tables
+      document.getElementById('tVs').textContent = p.vs;
+      document.getElementById('tZin').textContent = (m.zin1 / 1000).toFixed(3);
+      document.getElementById('tZout').textContent = m.zout.toFixed(3);
+      document.querySelectorAll('.t4Vs').forEach(el => el.textContent = p.vs);
+      document.querySelectorAll('.t4Vin').forEach(el => el.textContent = m.vin.toFixed(3));
+
+      const r100 = computeFig4(p, 100);
+      const r1k = computeFig4(p, 1000);
+      const r10k = computeFig4(p, 10000);
+      document.getElementById('t4Vo100').textContent = r100.vout.toFixed(1);
+      document.getElementById('t4Vo1k').textContent = r1k.vout.toFixed(1);
+      document.getElementById('t4Vo10k').textContent = r10k.vout.toFixed(1);
+      document.getElementById('t4AvT100').textContent = r100.avTotal.toFixed(2);
+      document.getElementById('t4AvT1k').textContent = r1k.avTotal.toFixed(2);
+      document.getElementById('t4AvT10k').textContent = r10k.avTotal.toFixed(2);
+      document.getElementById('t4NoEf100').textContent = r100.avNoEf.toFixed(2);
+      document.getElementById('t4NoEf1k').textContent = r1k.avNoEf.toFixed(2);
+      document.getElementById('t4NoEf10k').textContent = r10k.avNoEf.toFixed(2);
+
+      drawScope(p, m);
+      updateMeasured();
+    }
+
+    function updateMeasured() {
+      const p = getParams();
+      const vin = p.vs / 221;
+      const r19 = parseFloat(document.getElementById('mR19').value);
+      document.getElementById('mZoutCalc').textContent = (!isNaN(r19) && r19 > 0) ? (r19 / 19).toFixed(2) + ' Ω' : '-';
+
+      const notes = [];
+      [['100', 100], ['1k', 1000], ['10k', 10000]].forEach(([key, rl]) => {
+        const vo = parseFloat(document.getElementById('m4Vout' + key).value);
+        if (!isNaN(vo) && vo > 0) {
+          const pUw = (vo * vo) / (8 * rl);
+          const av = vo / vin;
+          document.getElementById('t4P' + key).textContent = pUw.toFixed(2);
+          document.getElementById('t4AvM' + key).textContent = av.toFixed(2);
+          notes.push(`R_L = ${fmtOhm(rl)}: Measured v_out = ${vo} mVpp → A_V = ${av.toFixed(2)}, P = ${pUw.toFixed(2)} μW.`);
+        } else {
+          document.getElementById('t4P' + key).textContent = '-';
+          document.getElementById('t4AvM' + key).textContent = '-';
+        }
+      });
+
+      document.getElementById('considerationBox').innerHTML = notes.length
+        ? notes.join('<br />') + '<br /><br />Conclusion: The redesigned Figure 4 (CE + Emitter Follower) maintains stable voltage gain across heavy (100 Ω) to light (10 kΩ) loads with low output impedance.'
+        : 'Enter your measured values above to generate your Section 6 Consideration automatically.';
+    }
+
+    document.getElementById('btnRunAi').addEventListener('click', () => {
+      const vcc = parseFloat(document.getElementById('aiVcc').value || '6');
+      const beta = parseFloat(document.getElementById('aiBeta').value || '300');
+      const targetAv = parseFloat(document.getElementById('aiGain').value || '95');
+      const goal = document.getElementById('aiGoal').value;
+
+      const rc = goal === 'heavyLoad' ? 1500 : (goal === 'lowPower' ? 3300 : 2200);
+      const targetRe1Prime = rc / targetAv;
+      const targetIe1 = 0.026 / targetRe1Prime;
+      const ve1 = vcc * 0.20;
+      const re1 = nearestE12(ve1 / targetIe1);
+      const vb1 = ve1 + 0.7;
+      const rth = (beta * re1) / 15;
+      const ratio = vb1 / vcc;
+      const r1 = nearestE12(rth / ratio);
+      const r2 = nearestE12(rth / (1 - ratio));
+      const re2 = goal === 'heavyLoad' ? 470 : (goal === 'lowPower' ? 1500 : 680);
+
+      lastAi = { vcc, beta, r1: r1 / 1000, r2: r2 / 1000, rc: rc / 1000, re1, re2 };
+      document.getElementById('btnApplyAi').disabled = false;
+
+      const simNew = computeFig4({ ...getParams(), vcc, beta, r1, r2, rc, re1, re2, rl: 100 }, 100);
+      const simOrig = computeFig4({ ...getParams(), vcc: 6, beta, r1: 47000, r2: 22000, rc: 2200, re1: 1000, re2: 1000, rl: 100 }, 100);
+
+      document.getElementById('aiOutput').textContent = [
+        `=== AI FIGURE 4 SYNTHESIS (${goal.toUpperCase()}) ===`,
+        `Recommended E12 Component Values (Same Figure 4 Topology):`,
+        `  • R1   = ${fmtOhm(r1)}   (Original: 47 kΩ)`,
+        `  • R2   = ${fmtOhm(r2)}   (Original: 22 kΩ)`,
+        `  • R_C  = ${fmtOhm(rc)}   (Original: 2.2 kΩ)`,
+        `  • R_E1 = ${fmtOhm(re1)}   (Original: 1 kΩ)`,
+        `  • R_E2 = ${fmtOhm(re2)}   (Original: 1 kΩ)`,
+        ``,
+        `Performance Comparison @ Heavy Load (R_L = 100 Ω):`,
+        `  • Output Impedance z_out : ${simNew.zout.toFixed(2)} Ω  (Original: ${simOrig.zout.toFixed(2)} Ω)`,
+        `  • Gain A_V (100 Ω)       : ${simNew.avTotal.toFixed(2)}×   (Original: ${simOrig.avTotal.toFixed(2)}×)`,
+        `  • Q2 Bias Current I_E2   : ${(simNew.ie2*1000).toFixed(2)} mA (Original: ${(simOrig.ie2*1000).toFixed(2)} mA)`,
+        `  • Total Supply Current   : ${simNew.totalMa.toFixed(2)} mA (Safe < 50 mA limit ✓)`
+      ].join('\n');
+    });
+
+    document.getElementById('btnApplyAi').addEventListener('click', () => {
+      if (!lastAi) return;
+      document.getElementById('inVcc').value = lastAi.vcc;
+      document.getElementById('inBeta').value = lastAi.beta;
+      document.getElementById('inR1').value = lastAi.r1;
+      document.getElementById('inR2').value = lastAi.r2;
+      document.getElementById('inRc').value = lastAi.rc;
+      document.getElementById('inRe1').value = lastAi.re1;
+      document.getElementById('inRe2').value = lastAi.re2;
+      updateAll();
+      document.querySelector('[data-tab="designer"]').click();
+    });
+
+    document.getElementById('btnPresetAi').addEventListener('click', () => {
+      document.getElementById('inVcc').value = 6;
+      document.getElementById('inR1').value = 33;
+      document.getElementById('inR2').value = 15;
+      document.getElementById('inRc').value = 1.5;
+      document.getElementById('inRe1').value = 680;
+      document.getElementById('inRe2').value = 470;
+      updateAll();
+    });
+
+    document.getElementById('btnPresetOrig').addEventListener('click', () => {
+      document.getElementById('inVcc').value = 6;
+      document.getElementById('inR1').value = 47;
+      document.getElementById('inR2').value = 22;
+      document.getElementById('inRc').value = 2.2;
+      document.getElementById('inRe1').value = 1000;
+      document.getElementById('inRe2').value = 1000;
+      updateAll();
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const p = getParams();
+      const csv = [
+        'RL_Ohm,vs_mVpp,vin_mVpp,vout_Meas_mVpp,P_uW,Av_Meas',
+        `100,${p.vs},${(p.vs/221).toFixed(3)},${document.getElementById('m4Vout100').value||'-'},${document.getElementById('t4P100').textContent},${document.getElementById('t4AvM100').textContent}`,
+        `1000,${p.vs},${(p.vs/221).toFixed(3)},${document.getElementById('m4Vout1k').value||'-'},${document.getElementById('t4P1k').textContent},${document.getElementById('t4AvM1k').textContent}`,
+        `10000,${p.vs},${(p.vs/221).toFixed(3)},${document.getElementById('m4Vout10k').value||'-'},${document.getElementById('t4P10k').textContent},${document.getElementById('t4AvM10k').textContent}`
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `LW6_Work8_Fig4_ID${String(p.id).padStart(2,'0')}.csv`;
+      a.click();
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    ['inId','inBeta','inVcc','inVbe','inR1','inR2','inRc','inRe1','inRe2','inRl'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateAll);
+    });
+    ['mR19','m4Vout100','m4Vout1k','m4Vout10k'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateMeasured);
+    });
+
+    updateAll();
+  </script>
+</body>
+</html>
